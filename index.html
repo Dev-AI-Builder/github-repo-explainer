@@ -602,49 +602,90 @@
             }
 
             const { owner, repo } = parsed;
-            const headers = { Accept: "application/vnd.github+json" };
+            const headers = {
+                Accept: "application/vnd.github+json",
+                "User-Agent": "GitHub-Repo-Explainer",
+            };
+
+            async function fetchJson(url, hdrs) {
+                const res = await fetchWithLimit(url, hdrs);
+                let body = "";
+                try {
+                    body = await res.text();
+                } catch (_) {}
+                return { res, body };
+            }
 
             try {
-                // Fetch repo metadata and README in parallel
-                const [repoRes, readmeRes, treeRes, releaseRes] = await Promise.allSettled([
-                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}`, { headers }),
-                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/readme`, { headers }),
-                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/git/trees/main?recursive=1`, { headers }),
-                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, { headers }),
-                ]);
+                // Fetch repo metadata first (required for everything else)
+                const repoFetch = await fetchJson(
+                    `https://api.github.com/repos/${owner}/${repo}`,
+                    headers
+                );
 
                 // --- Repo metadata ---
-                if (repoRes.status === "rejected" || !repoRes.value.ok) {
-                    if (repoRes.status === "fulfilled" && repoRes.value.status === 404) {
+                if (!repoFetch.res.ok) {
+                    if (repoFetch.res.status === 401 || repoFetch.res.status === 403) {
+                        let msg = "GitHub API authentication or rate limit error.";
+                        try {
+                            const err = JSON.parse(repoFetch.body);
+                            if (err.message) msg = err.message;
+                        } catch (_) {}
+                        throw new Error(msg);
+                    }
+                    if (repoFetch.res.status === 404) {
                         throw new Error("Repository not found or is private.");
                     }
-                    throw new Error("Failed to fetch repository metadata.");
+                    throw new Error(`GitHub API error: ${repoFetch.res.status}`);
                 }
-                const repoData = await repoRes.value.json();
+                const repoData = JSON.parse(repoFetch.body);
 
-                // --- README ---
+                // --- README (optional) ---
                 let readmeContent = "";
-                if (readmeRes.status === "fulfilled" && readmeRes.value.ok) {
-                    const readmeData = await readmeRes.value.json();
-                    readmeContent = cleanReadme(decodeBase64(readmeData.content || ""));
+                const readmeFetch = await fetchJson(
+                    `https://api.github.com/repos/${owner}/${repo}/readme`,
+                    headers
+                ).catch(() => ({ res: { ok: false }, body: "" }));
+                if (readmeFetch.res && readmeFetch.res.ok) {
+                    try {
+                        const readmeData = JSON.parse(readmeFetch.body);
+                        readmeContent = cleanReadme(decodeBase64(readmeData.content || ""));
+                    } catch (_) {}
                 }
 
-                // --- File tree (fallback to master if main fails) ---
+                // --- File tree (optional; try main then master) ---
                 let treeData = null;
-                if (treeRes.status === "fulfilled" && treeRes.value.ok) {
-                    treeData = await treeRes.value.json();
-                } else {
-                    // Try master branch
-                    const treeRes2 = await fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/git/trees/master?recursive=1`, { headers });
-                    if (treeRes2.ok) {
-                        treeData = await treeRes2.json();
+                const treeFetch = await fetchJson(
+                    `https://api.github.com/repos/${owner}/${repo}/git/trees/main?recursive=1`,
+                    headers
+                ).catch(() => ({ res: { ok: false }, body: "" }));
+                if (treeFetch.res && treeFetch.res.ok) {
+                    try {
+                        treeData = JSON.parse(treeFetch.body);
+                    } catch (_) {}
+                }
+                if (!treeData) {
+                    const treeFetch2 = await fetchJson(
+                        `https://api.github.com/repos/${owner}/${repo}/git/trees/master?recursive=1`,
+                        headers
+                    ).catch(() => ({ res: { ok: false }, body: "" }));
+                    if (treeFetch2.res && treeFetch2.res.ok) {
+                        try {
+                            treeData = JSON.parse(treeFetch2.body);
+                        } catch (_) {}
                     }
                 }
 
-                // --- Latest release ---
+                // --- Latest release (optional) ---
                 let latestRelease = null;
-                if (releaseRes.status === "fulfilled" && releaseRes.value.ok) {
-                    latestRelease = await releaseRes.value.json();
+                const releaseFetch = await fetchJson(
+                    `https://api.github.com/repos/${owner}/${repo}/releases/latest`,
+                    headers
+                ).catch(() => ({ res: { ok: false }, body: "" }));
+                if (releaseFetch.res && releaseFetch.res.ok) {
+                    try {
+                        latestRelease = JSON.parse(releaseFetch.body);
+                    } catch (_) {}
                 }
 
                 const info = {
