@@ -465,7 +465,7 @@
             if (language && language !== "Not specified") stack.add(language);
 
             const lowerReadme = (readme || "").toLowerCase();
-            const fileNames = files.map(f => f.name.toLowerCase());
+            const fileNames = (files || []).map(f => (f && f.name) ? f.name.toLowerCase() : "");
 
             const techSignatures = [
                 { name: "Node.js", files: ["package.json", "package-lock.json"], keywords: ["npm", "node.js", "nodejs"] },
@@ -508,7 +508,7 @@
                 "build.gradle.kts", "settings.gradle.kts", "package.swift",
             ];
             const keyFiles = tree.tree
-                .filter(item => item.type === "blob" && importantNames.includes(item.name.toLowerCase()))
+                .filter(item => item.type === "blob" && item.name && importantNames.includes(item.name.toLowerCase()))
                 .map(item => item.name);
             return keyFiles;
         }
