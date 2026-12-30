@@ -469,7 +469,7 @@
 
             const techSignatures = [
                 { name: "Node.js", files: ["package.json", "package-lock.json"], keywords: ["npm", "node.js", "nodejs"] },
-                { name: "Python", files: ["requirements.txt", "setup.py", "pyproject.toml", "Pipfile"], keywords: ["pip", "python", "django", "flask", "fastapi"] },
+                { name: "Python", files: ["requirements.txt", "setup.py", "pyproject.toml", "pipfile"], keywords: ["pip", "python", "django", "flask", "fastapi"] },
                 { name: "React", files: [], keywords: ["react", "jsx", "create-react-app"] },
                 { name: "Vue.js", files: [], keywords: ["vue.js", "vuejs"] },
                 { name: "Docker", files: ["dockerfile", "docker-compose.yml", "docker-compose.yaml"], keywords: ["docker", "container"] },
@@ -477,11 +477,11 @@
                 { name: "Go", files: ["go.mod", "go.sum"], keywords: ["golang"] },
                 { name: "Rust", files: ["cargo.toml", "cargo.lock"], keywords: ["rust", "cargo"] },
                 { name: "Java", files: ["pom.xml", "build.gradle", "build.gradle.kts"], keywords: ["maven", "gradle", "java"] },
-                { name: "C++", files: ["CMakeLists.txt", "makefile"], keywords: ["c++", "cmake"] },
+                { name: "C++", files: ["cmakelists.txt", "makefile"], keywords: ["c++", "cmake"] },
                 { name: "C#", files: [".csproj", "solution.sln"], keywords: [".net", "c#", "csharp"] },
                 { name: "PHP", files: ["composer.json"], keywords: ["composer", "php", "laravel"] },
-                { name: "Ruby", files: ["Gemfile", "Rakefile"], keywords: ["ruby", "rails", "gem"] },
-                { name: "Swift", files: ["Package.swift"], keywords: ["swift", "xcode"] },
+                { name: "Ruby", files: ["gemfile", "rakefile"], keywords: ["ruby", "rails", "gem"] },
+                { name: "Swift", files: ["package.swift"], keywords: ["swift", "xcode"] },
                 { name: "Kotlin", files: ["build.gradle.kts", "settings.gradle.kts"], keywords: ["kotlin"] },
             ];
 
@@ -502,9 +502,10 @@
                 "package.json", "requirements.txt", "setup.py", "pyproject.toml",
                 "dockerfile", "docker-compose.yml", "docker-compose.yaml",
                 "tsconfig.json", "go.mod", "cargo.toml", "pom.xml",
-                "build.gradle", "composer.json", "Gemfile", "makefile",
-                "CMakeLists.txt", ".gitignore", ".env.example", "config.yaml",
+                "build.gradle", "composer.json", "gemfile", "makefile",
+                "cmakelists.txt", ".gitignore", ".env.example", "config.yaml",
                 "config.yml", "settings.json", "manifest.json",
+                "build.gradle.kts", "settings.gradle.kts", "package.swift",
             ];
             const keyFiles = tree.tree
                 .filter(item => item.type === "blob" && importantNames.includes(item.name.toLowerCase()))
