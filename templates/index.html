@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Repo Explainer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 GitHub Repo Explainer</h1>
+            <p>Paste any public GitHub repository link to get a plain-English explanation of what it does.</p>
+        </header>
+
+        <div class="card">
+            <form id="repo-form">
+                <label for="repo-url">GitHub repository URL</label>
+                <input
+                    type="url"
+                    id="repo-url"
+                    name="repo-url"
+                    placeholder="https://github.com/owner/repo"
+                    required
+                >
+                <button type="submit" id="submit-btn">Explain Repository</button>
+            </form>
+
+            <div id="result" class="result hidden">
+                <div class="repo-header">
+                    <h2 id="repo-name"></h2>
+                    <a id="repo-link" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
+                </div>
+                <div id="explanation"></div>
+                <div class="repo-meta" id="repo-meta"></div>
+            </div>
+
+            <div id="error" class="error hidden"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
