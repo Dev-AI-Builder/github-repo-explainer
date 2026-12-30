@@ -21,7 +21,7 @@
         }
 
         .container {
-            max-width: 720px;
+            max-width: 800px;
             margin: 0 auto;
         }
 
@@ -147,6 +147,7 @@
             gap: 0.75rem;
             font-size: 0.85rem;
             color: #8b949e;
+            margin-bottom: 1rem;
         }
 
         .repo-meta span {
@@ -173,13 +174,105 @@
             border-top: 1px solid #30363d;
             padding-top: 1rem;
         }
+
+        .about-card {
+            margin-top: 2rem;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .about-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .about-header h3 {
+            color: #58a6ff;
+            font-size: 1.25rem;
+            margin: 0;
+            flex: 1;
+        }
+
+        .about-toggle {
+            font-size: 1.5rem;
+            color: #8b949e;
+            transition: transform 0.2s;
+        }
+
+        .about-toggle.expanded {
+            transform: rotate(180deg);
+        }
+
+        .about-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .about-content.open {
+            display: block;
+        }
+
+        .about-content h4 {
+            color: #58a6ff;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .about-content p {
+            color: #c9d1d9;
+            margin-bottom: 0.75rem;
+        }
+
+        .about-content ul {
+            color: #c9d1d9;
+            margin-bottom: 1rem;
+            padding-left: 1.25rem;
+        }
+
+        .about-content li {
+            margin-bottom: 0.4rem;
+        }
+
+        .about-content code {
+            background: #0d1117;
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #ff7b72;
+        }
+
+        .step {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .step-number {
+            background: #58a6ff;
+            color: #000;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>🔍 GitHub Repo Explainer</h1>
-            <p>Paste any public GitHub repository link to get a plain-English explanation of what it does.</p>
+            <p>Paste any public GitHub repository link to get a detailed explanation of what it does and how it works.</p>
         </header>
 
         <div class="card">
@@ -210,6 +303,73 @@
         <div class="hint">
             Runs entirely in your browser via the GitHub REST API. No backend server needed.
         </div>
+
+        <div class="about-card">
+            <div class="about-header" id="about-header">
+                <h3>ℹ️ About this tool — what it is, what it does, and how it works</h3>
+                <span class="about-toggle" id="about-toggle">▼</span>
+            </div>
+            <div class="about-content" id="about-content">
+                <h4>What is GitHub Repo Explainer?</h4>
+                <p>
+                    GitHub Repo Explainer is a free web tool that explains <strong>any public GitHub repository</strong>
+                    in plain English. You paste a repository link, and the tool tells you what the repo does, what
+                    language it uses, how popular it is, what license it has, key files in the project, and a summary
+                    from its README.
+                </p>
+
+                <h4>What is the work of this repo?</h4>
+                <p>
+                    This repository hosts the code for the explainer website. When you paste a GitHub URL
+                    (like <code>https://github.com/owner/repo</code>), this tool:
+                </p>
+                <ul>
+                    <li>Parses the URL to extract the <code>owner</code> and <code>repo</code> name</li>
+                    <li>Calls GitHub's public REST API to get metadata: description, language, stars, forks, license, topics, and open issues</li>
+                    <li>Fetches the repository's README for context</li>
+                    <li>Lists key files from the repository to understand the project structure</li>
+                    <li>Generates a detailed, sectioned explanation combining everything above</li>
+                    <li>Displays the result with stats badges and a direct link to the original repository</li>
+                </ul>
+
+                <h4>How it works (step by step)</h4>
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div>You enter a public GitHub repository URL.</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div>The app parses the URL to get the owner and repo name.</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div>The browser calls the GitHub REST API directly (no backend, no API key).</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div>It fetches repository metadata, README, and the file tree.</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div>It builds a detailed plain-English summary and shows it on the page.</div>
+                </div>
+
+                <h4>Tech stack</h4>
+                <ul>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, Vanilla JavaScript (no frameworks)</li>
+                    <li><strong>API:</strong> GitHub REST API v3 (called directly from the browser)</li>
+                    <li><strong>Hosting:</strong> GitHub Pages (static site, free)</li>
+                    <li><strong>Backend:</strong> None — runs entirely client-side</li>
+                </ul>
+
+                <h4>Limitations</h4>
+                <ul>
+                    <li>Only works with <strong>public</strong> repositories</li>
+                    <li>GitHub's unauthenticated API is rate-limited to 60 requests per hour per IP</li>
+                    <li>Reads repository metadata, README, and file list — does not analyze source code deeply</li>
+                </ul>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -222,6 +382,17 @@
         const repoLink = document.getElementById("repo-link");
         const explanation = document.getElementById("explanation");
         const repoMeta = document.getElementById("repo-meta");
+
+        const aboutHeader = document.getElementById("about-header");
+        const aboutToggle = document.getElementById("about-toggle");
+        const aboutContent = document.getElementById("about-content");
+
+        aboutHeader.addEventListener("click", () => {
+            const isOpen = aboutContent.classList.contains("open");
+            aboutContent.classList.toggle("open");
+            aboutToggle.classList.toggle("expanded");
+            aboutToggle.textContent = isOpen ? "▼" : "▲";
+        });
 
         function parseGitHubUrl(url) {
             url = url.trim().replace(/\/$/, "");
@@ -245,56 +416,170 @@
             }
         }
 
-        function explainRepo(info) {
+        function cleanReadme(md) {
+            if (!md) return "";
+            // Remove image markdown
+            let text = md.replace(/!\[.*?\]\(.*?\)/g, "");
+            // Remove HTML tags
+            text = text.replace(/<[^>]*>/g, "");
+            // Collapse excessive blank lines
+            text = text.replace(/\n{3,}/g, "\n\n");
+            return text.trim();
+        }
+
+        function summarizeReadme(readme) {
+            if (!readme) return "";
+            const lines = readme.split("\n").map(l => l.trim()).filter(Boolean);
+            const summary = [];
+            let inCode = false;
+            let headingCount = 0;
+
+            for (const line of lines) {
+                if (line.startsWith("```")) {
+                    inCode = !inCode;
+                    continue;
+                }
+                if (inCode) continue;
+
+                if (line.startsWith("#")) {
+                    headingCount++;
+                    summary.push(line);
+                    if (headingCount >= 4) break;
+                    continue;
+                }
+
+                // Skip very short lines or navigation
+                if (line.length < 10) continue;
+                if (line.startsWith("![")) continue;
+                if (line.startsWith("[") && line.includes("](")) continue;
+
+                summary.push(line);
+                if (summary.length >= 12) break;
+            }
+
+            return summary.join("\n");
+        }
+
+        function detectTechStack(language, files, readme) {
+            const stack = new Set();
+            if (language && language !== "Not specified") stack.add(language);
+
+            const lowerReadme = (readme || "").toLowerCase();
+            const fileNames = files.map(f => f.name.toLowerCase());
+
+            const techSignatures = [
+                { name: "Node.js", files: ["package.json", "package-lock.json"], keywords: ["npm", "node.js", "nodejs"] },
+                { name: "Python", files: ["requirements.txt", "setup.py", "pyproject.toml", "Pipfile"], keywords: ["pip", "python", "django", "flask", "fastapi"] },
+                { name: "React", files: [], keywords: ["react", "jsx", "create-react-app"] },
+                { name: "Vue.js", files: [], keywords: ["vue.js", "vuejs"] },
+                { name: "Docker", files: ["dockerfile", "docker-compose.yml", "docker-compose.yaml"], keywords: ["docker", "container"] },
+                { name: "TypeScript", files: ["tsconfig.json"], keywords: ["typescript"] },
+                { name: "Go", files: ["go.mod", "go.sum"], keywords: ["golang"] },
+                { name: "Rust", files: ["cargo.toml", "cargo.lock"], keywords: ["rust", "cargo"] },
+                { name: "Java", files: ["pom.xml", "build.gradle", "build.gradle.kts"], keywords: ["maven", "gradle", "java"] },
+                { name: "C++", files: ["CMakeLists.txt", "makefile"], keywords: ["c++", "cmake"] },
+                { name: "C#", files: [".csproj", "solution.sln"], keywords: [".net", "c#", "csharp"] },
+                { name: "PHP", files: ["composer.json"], keywords: ["composer", "php", "laravel"] },
+                { name: "Ruby", files: ["Gemfile", "Rakefile"], keywords: ["ruby", "rails", "gem"] },
+                { name: "Swift", files: ["Package.swift"], keywords: ["swift", "xcode"] },
+                { name: "Kotlin", files: ["build.gradle.kts", "settings.gradle.kts"], keywords: ["kotlin"] },
+            ];
+
+            for (const tech of techSignatures) {
+                let matched = false;
+                if (tech.files.some(f => fileNames.includes(f))) matched = true;
+                if (!matched && tech.keywords.some(k => lowerReadme.includes(k))) matched = true;
+                if (matched) stack.add(tech.name);
+            }
+
+            return Array.from(stack);
+        }
+
+        function listKeyFiles(tree) {
+            if (!tree || !tree.tree) return [];
+            const importantNames = [
+                "readme.md", "readme.rst", "license", "license.md",
+                "package.json", "requirements.txt", "setup.py", "pyproject.toml",
+                "dockerfile", "docker-compose.yml", "docker-compose.yaml",
+                "tsconfig.json", "go.mod", "cargo.toml", "pom.xml",
+                "build.gradle", "composer.json", "Gemfile", "makefile",
+                "CMakeLists.txt", ".gitignore", ".env.example", "config.yaml",
+                "config.yml", "settings.json", "manifest.json",
+            ];
+            const keyFiles = tree.tree
+                .filter(item => item.type === "blob" && importantNames.includes(item.name.toLowerCase()))
+                .map(item => item.name);
+            return keyFiles;
+        }
+
+        function buildExplanation(info) {
             const parts = [];
 
-            parts.push(`**${info.full_name}** is a ${info.language} repository.`);
+            // Header
+            parts.push(`# ${info.full_name}`);
             parts.push(`> ${info.description}`);
 
+            // What it does (from README)
+            if (info.readmeSummary) {
+                parts.push(`\n## What it does`);
+                parts.push(info.readmeSummary);
+            }
+
+            // Tech stack
+            if (info.techStack && info.techStack.length) {
+                parts.push(`\n## Tech Stack`);
+                parts.push(info.techStack.join(", "));
+            }
+
+            // Key files
+            if (info.keyFiles && info.keyFiles.length) {
+                parts.push(`\n## Key Files & Project Structure`);
+                parts.push("The repository contains these important files:");
+                parts.push(info.keyFiles.map(f => `- \`${f}\``).join("\n"));
+            }
+
+            // Installation / Usage from README
+            if (info.installSection) {
+                parts.push(`\n## Installation & Usage`);
+                parts.push(info.installSection);
+            }
+
+            // Stats
+            parts.push(`\n## Repository Stats`);
+            parts.push(`- **⭐ Stars:** ${info.stars.toLocaleString()}`);
+            parts.push(`- **🍴 Forks:** ${info.forks.toLocaleString()}`);
+            parts.push(`- **🐛 Open Issues:** ${info.open_issues.toLocaleString()}`);
+            parts.push(`- **💬 Language:** ${info.language}`);
+            parts.push(`- **📄 License:** ${info.license}`);
             if (info.topics && info.topics.length) {
-                parts.push(`\n**Topics:** ${info.topics.join(", ")}`);
+                parts.push(`- **🏷️ Topics:** ${info.topics.join(", ")}`);
+            }
+            parts.push(`- **🔗 URL:** ${info.html_url}`);
+
+            // Latest release
+            if (info.latestRelease) {
+                parts.push(`\n## Latest Release`);
+                parts.push(`**${info.latestRelease.name || info.latestRelease.tag_name}**`);
+                if (info.latestRelease.body) {
+                    parts.push(info.latestRelease.body.slice(0, 500));
+                }
+                parts.push(`Published: ${new Date(info.latestRelease.published_at).toDateString()}`);
             }
 
-            parts.push(
-                `\n**Stats:** ${info.stars} ⭐ stars · ${info.forks} 🍴 forks · ${info.open_issues} open issues`
-            );
-            parts.push(`**License:** ${info.license}`);
-
-            if (info.readme) {
-                const lines = info.readme.split("\n").map((l) => l.trim()).filter(Boolean);
-                const summary = [];
-                let inCode = false;
-
-                // First heading
-                for (const line of lines) {
-                    if (line.startsWith("```")) {
-                        inCode = !inCode;
-                        continue;
-                    }
-                    if (inCode) continue;
-                    if (line.startsWith("#")) {
-                        summary.push(line);
-                        break;
-                    }
-                }
-
-                // First non-heading paragraph
-                for (const line of lines) {
-                    if (line.startsWith("#") || line.startsWith("![")) continue;
-                    if (line.length > 20) {
-                        summary.push(line);
-                        break;
-                    }
-                }
-
-                if (summary.length) {
-                    parts.push("\n**From the README:**");
-                    parts.push(summary.slice(0, 3).join("\n"));
-                }
-            }
-
-            parts.push(`\nView the repository: ${info.html_url}`);
             return parts.join("\n");
+        }
+
+        async function fetchWithLimit(url, headers) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 15000);
+            try {
+                const res = await fetch(url, { headers, signal: controller.signal });
+                clearTimeout(timeout);
+                return res;
+            } catch (err) {
+                clearTimeout(timeout);
+                throw err;
+            }
         }
 
         form.addEventListener("submit", async (e) => {
@@ -315,47 +600,73 @@
                 return;
             }
 
+            const { owner, repo } = parsed;
+            const headers = { Accept: "application/vnd.github+json" };
+
             try {
-                const [repoRes, readmeRes] = await Promise.all([
-                    fetch(`https://api.github.com/repos/${parsed.owner}/${parsed.repo}`, {
-                        headers: { Accept: "application/vnd.github+json" },
-                    }),
-                    fetch(`https://api.github.com/repos/${parsed.owner}/${parsed.repo}/readme`, {
-                        headers: { Accept: "application/vnd.github+json" },
-                    }),
+                // Fetch repo metadata and README in parallel
+                const [repoRes, readmeRes, treeRes, releaseRes] = await Promise.allSettled([
+                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}`, { headers }),
+                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/readme`, { headers }),
+                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/git/trees/main?recursive=1`, { headers }),
+                    fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, { headers }),
                 ]);
 
-                if (!repoRes.ok) {
-                    if (repoRes.status === 404) {
+                // --- Repo metadata ---
+                if (repoRes.status === "rejected" || !repoRes.value.ok) {
+                    if (repoRes.status === "fulfilled" && repoRes.value.status === 404) {
                         throw new Error("Repository not found or is private.");
                     }
-                    throw new Error(`GitHub API error: ${repoRes.status}`);
+                    throw new Error("Failed to fetch repository metadata.");
+                }
+                const repoData = await repoRes.value.json();
+
+                // --- README ---
+                let readmeContent = "";
+                if (readmeRes.status === "fulfilled" && readmeRes.value.ok) {
+                    const readmeData = await readmeRes.value.json();
+                    readmeContent = cleanReadme(decodeBase64(readmeData.content || ""));
                 }
 
-                const data = await repoRes.json();
+                // --- File tree (fallback to master if main fails) ---
+                let treeData = null;
+                if (treeRes.status === "fulfilled" && treeRes.value.ok) {
+                    treeData = await treeRes.value.json();
+                } else {
+                    // Try master branch
+                    const treeRes2 = await fetchWithLimit(`https://api.github.com/repos/${owner}/${repo}/git/trees/master?recursive=1`, { headers });
+                    if (treeRes2.ok) {
+                        treeData = await treeRes2.json();
+                    }
+                }
 
-                let readmeContent = "";
-                if (readmeRes.ok) {
-                    const readmeData = await readmeRes.json();
-                    readmeContent = decodeBase64(readmeData.content || "");
+                // --- Latest release ---
+                let latestRelease = null;
+                if (releaseRes.status === "fulfilled" && releaseRes.value.ok) {
+                    latestRelease = await releaseRes.value.json();
                 }
 
                 const info = {
-                    full_name: data.full_name,
-                    description: data.description || "No description provided.",
-                    html_url: data.html_url,
-                    stars: data.stargazers_count || 0,
-                    forks: data.forks_count || 0,
-                    language: data.language || "Not specified",
-                    topics: data.topics || [],
-                    open_issues: data.open_issues_count || 0,
-                    license: (data.license && data.license.spdx_id) || "No license",
+                    full_name: repoData.full_name,
+                    description: repoData.description || "No description provided.",
+                    html_url: repoData.html_url,
+                    stars: repoData.stargazers_count || 0,
+                    forks: repoData.forks_count || 0,
+                    language: repoData.language || "Not specified",
+                    topics: repoData.topics || [],
+                    open_issues: repoData.open_issues_count || 0,
+                    license: (repoData.license && repoData.license.spdx_id) || "No license",
                     readme: readmeContent,
+                    readmeSummary: summarizeReadme(readmeContent),
+                    keyFiles: listKeyFiles(treeData),
+                    techStack: detectTechStack(repoData.language, treeData ? treeData.tree : [], readmeContent),
+                    installSection: extractInstallSection(readmeContent),
+                    latestRelease: latestRelease,
                 };
 
                 repoName.textContent = info.full_name;
                 repoLink.href = info.html_url;
-                explanation.textContent = explainRepo(info);
+                explanation.textContent = buildExplanation(info);
 
                 const meta = [
                     { label: "Stars", value: info.stars, emoji: "⭐" },
@@ -385,6 +696,33 @@
                 form.requestSubmit();
             }
         });
+
+        function extractInstallSection(readme) {
+            if (!readme) return "";
+            const lines = readme.split("\n");
+            const installKeywords = ["installation", "install", "setup", "getting started", "quickstart", "usage"];
+            let startIdx = -1;
+
+            for (let i = 0; i < lines.length; i++) {
+                const lower = lines[i].toLowerCase();
+                if (installKeywords.some(k => lower.includes(k)) && (lines[i].startsWith("#") || lines[i].startsWith("##"))) {
+                    startIdx = i;
+                    break;
+                }
+            }
+
+            if (startIdx === -1) return "";
+
+            const section = [];
+            for (let i = startIdx; i < lines.length; i++) {
+                // Stop at next top-level heading
+                if (i > startIdx && lines[i].startsWith("# ") || lines[i].startsWith("## ")) break;
+                section.push(lines[i]);
+                if (section.length > 15) break;
+            }
+
+            return section.join("\n").trim();
+        }
     </script>
 </body>
 </html>
